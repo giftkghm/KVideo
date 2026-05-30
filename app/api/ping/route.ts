@@ -4,6 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { validateExternalUrl } from '@/lib/utils/url-validation';
 
 export const runtime = 'edge';
 
@@ -16,11 +17,9 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Invalid URL' }, { status: 400 });
         }
 
-        // Validate URL format
-        try {
-            new URL(url);
-        } catch {
-            return NextResponse.json({ error: 'Invalid URL format' }, { status: 400 });
+        const urlError = validateExternalUrl(url);
+        if (urlError) {
+            return NextResponse.json({ error: 'Blocked URL' }, { status: 403 });
         }
 
         const startTime = performance.now();

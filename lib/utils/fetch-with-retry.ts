@@ -19,8 +19,7 @@ export async function fetchWithRetry({ url, request, headers = {} }: FetchWithRe
     const videoUrl = new URL(url);
     const referer = request.nextUrl.searchParams.get('referer') || `${videoUrl.protocol}//${videoUrl.hostname}`;
 
-    // Optional IP forwarding (default: Beijing IP)
-    const forwardedIP = request.nextUrl.searchParams.get('ip') || '202.108.22.5';
+    // IP forwarding removed — user-controllable X-Forwarded-For enables IP spoofing.
 
     const MAX_RETRIES = 5;
     const TIMEOUT_MS = 30000; // 30 seconds
@@ -47,8 +46,7 @@ export async function fetchWithRetry({ url, request, headers = {} }: FetchWithRe
                     'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
                     'Accept-Encoding': 'gzip, deflate, br',
                     'Connection': 'keep-alive',
-                    'X-Forwarded-For': forwardedIP,
-                    'Client-IP': forwardedIP,
+
                     'Referer': referer,
                     'Origin': `${videoUrl.protocol}//${videoUrl.hostname}`,
                     'Sec-Fetch-Dest': 'empty',
