@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { validateExternalUrl } from '@/lib/utils/url-validation';
 
 export const runtime = 'edge';
 
@@ -8,6 +9,11 @@ export async function GET(request: Request) {
 
     if (!imageUrl) {
         return NextResponse.json({ error: 'Missing image URL' }, { status: 400 });
+    }
+
+    const urlError = validateExternalUrl(imageUrl);
+    if (urlError) {
+        return NextResponse.json({ error: 'Blocked URL' }, { status: 403 });
     }
 
     try {

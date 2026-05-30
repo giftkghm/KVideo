@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRuntimeFeatures } from '@/lib/server/runtime-features';
+import { validateExternalUrl } from '@/lib/utils/url-validation';
 
 export const runtime = 'edge';
 
@@ -110,6 +111,11 @@ export async function GET(request: NextRequest) {
 
   if (!url) {
     return NextResponse.json({ error: 'Missing url parameter' }, { status: 400 });
+  }
+
+  const urlError = validateExternalUrl(url);
+  if (urlError) {
+    return NextResponse.json({ error: 'Blocked URL' }, { status: 403 });
   }
 
   try {

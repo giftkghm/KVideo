@@ -2,12 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { processM3u8Content } from '@/lib/utils/proxy-utils';
 import { fetchWithRetry } from '@/lib/utils/fetch-with-retry';
 import { getRuntimeFeatures } from '@/lib/server/runtime-features';
+import { validateExternalUrl } from '@/lib/utils/url-validation';
 
 export const runtime = 'edge';
-
-// Disable SSL verification for video sources with invalid certificates
-// Note: This is not supported in Cloudflare Workers/Edge Runtime.
-// process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 
 export async function GET(request: NextRequest) {
     const runtimeFeatures = getRuntimeFeatures();
@@ -26,6 +23,11 @@ export async function GET(request: NextRequest) {
 
     if (!url) {
         return new NextResponse('Missing URL parameter', { status: 400 });
+    }
+
+    const urlError = validateExternalUrl(url);
+    if (urlError) {
+        return NextResponse.json({ error: 'Blocked URL', reason: urlError }, { status: 403 });
     }
 
     try {
@@ -116,8 +118,6 @@ export async function GET(request: NextRequest) {
         return new NextResponse(
             JSON.stringify({
                 error: 'Proxy request failed',
-                message: error instanceof Error ? error.message : 'Unknown error',
-                url: url
             }),
             {
                 status: 500,

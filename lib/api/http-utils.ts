@@ -3,8 +3,8 @@
  * Handles timeouts and retries
  */
 
-// Disable SSL verification for video sources with invalid certificates
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+// NOTE: NODE_TLS_REJECT_UNAUTHORIZED = '0' was removed because it
+// disables certificate verification globally, enabling MITM attacks.
 
 const REQUEST_TIMEOUT = 15000;
 const MAX_RETRIES = 3;

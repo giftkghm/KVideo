@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { validateExternalUrl } from '@/lib/utils/url-validation';
 
 export const runtime = 'edge';
 
@@ -26,6 +27,14 @@ export async function GET(request: NextRequest) {
 
   // Normalize base URL (remove trailing slash)
   const baseUrl = apiUrl.replace(/\/+$/, '');
+
+  const urlError = validateExternalUrl(baseUrl);
+  if (urlError) {
+    return NextResponse.json(
+      { error: 'Blocked URL' },
+      { status: 403, headers: CORS_HEADERS }
+    );
+  }
 
   try {
     let targetUrl: string;

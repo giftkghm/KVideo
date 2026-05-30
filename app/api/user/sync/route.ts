@@ -7,6 +7,11 @@ export const runtime = 'edge';
 
 const redis = Redis.fromEnv();
 
+function safeRedisKey(profileId: string): string {
+  const safe = profileId.replace(/[^a-zA-Z0-9_-]/g, '');
+  return `user:sync:${safe}`;
+}
+
 export async function GET(request: NextRequest) {
   const session = await getServerSession(request);
   const profileId = session?.profileId;
@@ -16,7 +21,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const data = await redis.get(`user:sync:${profileId}`);
+    const data = await redis.get(safeRedisKey(profileId));
     return NextResponse.json({ 
       success: true, 
       data: data || { history: [], favorites: [] } 
@@ -39,7 +44,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { history, favorites } = body;
 
-    await redis.set(`user:sync:${profileId}`, { history, favorites });
+    await redis.set(safeRedisKey(profileId), { history, favorites });
 
     return NextResponse.json({ success: true });
   } catch (error) {
